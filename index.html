@@ -562,6 +562,18 @@
       return "";
     }
 
+    function getOrderCode() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryOrderCode = params.get('order_code') || params.get('orderCode');
+        if (queryOrderCode && String(queryOrderCode).trim() !== "") {
+          return String(queryOrderCode).trim();
+        }
+      } catch (e) {}
+
+      return "";
+    }
+
     async function fetchLivePiPrice() {
       try {
         const savedPrice = localStorage.getItem('cached_pi_price');
@@ -662,6 +674,7 @@
         btn.disabled = true;
       }
 
+      const orderCode = getOrderCode();
       const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(p => p.value);
       const selectedOption = countrySelect.options[countrySelect.selectedIndex];
       const genderValue = document.querySelector('input[name="gender"]:checked')?.value || "male";
@@ -670,6 +683,7 @@
       const data = {
         action: "PIONEER_ORDER",
         chat_id: chatId,
+        order_code: orderCode,
         sender_wallet: senderWallet,
         order_type: document.querySelector('input[name="order_type"]:checked').value,
         subtitle: document.getElementById('subtitle').value,
