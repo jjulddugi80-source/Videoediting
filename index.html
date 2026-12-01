@@ -1,433 +1,775 @@
-const items = $input.all();
-const firstItem = items[0] || {};
-const firstJson = firstItem.json || {};
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dreamfactory Edit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 8px;
+      margin: 0;
+    }
+    .form-border {
+      border: 2px solid #000;
+      padding: 16px;
+      background: #ffffff;
+      position: relative;
+      box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .form-border::after {
+      content: "OFFICIAL DOCUMENT";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-30deg);
+      font-size: 30px;
+      color: rgba(0, 0, 0, 0.03);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .input-underline {
+      border-bottom: 2px solid #000;
+      width: 100%;
+      padding: 8px 0;
+      background: transparent;
+      outline: none;
+      font-weight: bold;
+    }
+    .section-title {
+      font-weight: 900;
+      font-size: 13px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-left: 4px solid #000;
+      padding-left: 6px;
+    }
+    select {
+      -webkit-appearance: menulist;
+      -moz-appearance: menulist;
+      appearance: menulist;
+      width: 100%;
+      text-overflow: clip;
+      white-space: normal;
+      background: transparent;
+      cursor: pointer;
+    }
+    .copy-btn {
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #000000;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .copy-btn:hover {
+      background: #27272a;
+    }
+    .copy-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="form-border">
+    <!-- HEADER -->
+    <div class="text-center border-b-4 border-black pb-3 mb-4">
+      <h1 class="text-xl font-black tracking-tighter uppercase">[ DREAMFACTORY EDIT ]</h1>
+      <div class="flex justify-between items-center mt-1 px-1 text-[8px] font-bold text-gray-500">
+        <span>REF: DREAMFACTORY-EDITION-2026</span>
+        <span>TYPE: GOVERNANCE ASSET</span>
+      </div>
+    </div>
 
-const fallbackSources = [
-  firstJson,
-  $input.first()?.json || {},
-];
+    <!-- TOP SECURITY & LANGUAGE WARNING BAR -->
+    <div class="bg-black text-white border-2 border-black p-3 mb-6">
+      <p class="text-[10px] font-black uppercase tracking-wide text-amber-300">
+        SECURITY WARNING: NEVER ENTER YOUR PASSPHRASE OR PRIVATE KEY ANYWHERE.
+      </p>
+      <p class="text-[10px] font-bold mt-1 leading-relaxed text-white">
+        Please write your prompt in your native language.
+      </p>
+    </div>
 
-const extractGeminiObject = (rawObj) => {
-  if (!rawObj || typeof rawObj !== "object") return null;
-  const candidateText =
-    rawObj?.candidates?.[0]?.content?.parts?.[0]?.text ??
-    rawObj?.response?.candidates?.[0]?.content?.parts?.[0]?.text ??
-    rawObj?.gemini_text ??
-    "";
+    <div class="space-y-6">
+      <!-- 00. ORDER TYPE -->
+      <section class="p-3 bg-amber-50 border-2 border-black">
+        <h3 class="section-title text-amber-800 border-amber-800">00. SELECT ORDER TYPE</h3>
+        <div class="flex flex-col gap-2 mt-2">
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-black">
+            <input type="radio" name="order_type" value="NEW" checked class="accent-black w-4 h-4">
+            <span>NEW ORDER (50% Promo Base $0.25 + $0.10/EA + 5% Fee)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-black text-indigo-700">
+            <input type="radio" name="order_type" value="REV" class="accent-indigo-700 w-4 h-4">
+            <span>REVISION ($0.05 USD + $0.10/Extra Platform + 5% Fee)</span>
+          </label>
+        </div>
+        <p class="text-[9px] font-bold text-amber-900 mt-2">⚡ Special launch promotion active.</p>
+      </section>
 
-  if (typeof candidateText === "string" && candidateText.trim()) {
-    const cleaned = candidateText
-      .replace(/```json\s*/gi, "")
-      .replace(/```\s*/g, "")
-      .trim();
+      <!-- 01. TOP SUBTITLE & VIDEO CAPTION -->
+      <section class="space-y-4">
+        <div>
+          <h3 class="section-title">01. TOP SUBTITLE (TITLE)</h3>
+          <input type="text" id="topSubtitle" class="input-underline text-xs" placeholder="Short top title (e.g. Daily Moments / Calm Story)">
+          <p class="text-[9px] text-gray-500 mt-1 font-bold">💡 Top area short title. Leave blank for automatic title.</p>
+        </div>
+        <div>
+          <h3 class="section-title">01-2. VIDEO CAPTION (SHORT OR LONG)</h3>
+          <input type="text" id="videoCaption" class="input-underline text-xs" placeholder="Caption shown inside the video frame (short or long)">
+          <p class="text-[9px] text-gray-500 mt-1 font-bold">💡 Fitted and wrapped automatically inside the video frame.</p>
+        </div>
+      </section>
+
+      <!-- 02. MEDIA UPLOAD GUIDE -->
+      <section class="p-3 bg-blue-50 border-2 border-black">
+        <h3 class="section-title text-blue-800 border-blue-800">02. MEDIA FILE UPLOAD GUIDE</h3>
+        <div class="text-[10px] font-bold text-gray-700 space-y-1.5 mt-2">
+          <p>🚀 Upload your media files in Telegram so we can link your session:</p>
+          <p class="text-blue-700 font-black">1. Source Video File (MP4/MOV)</p>
+          <p class="text-emerald-700 font-black">2. Background Music File (MP3)</p>
+        </div>
+      </section>
+
+      <!-- 03. EDITING DIRECTION -->
+      <section>
+        <h3 class="section-title text-indigo-700 border-indigo-700">03. EDITING DIRECTION</h3>
+        <textarea id="prompt" rows="3" class="w-full bg-gray-50 border-2 border-black p-2.5 text-xs font-bold outline-none resize-none placeholder-gray-400" placeholder="e.g., Epic groove, clean cuts, clear subtitles..."></textarea>
+      </section>
+
+      <!-- 03.5 SENDER WALLET ADDRESS -->
+      <section class="p-3 bg-purple-50 border-2 border-black">
+        <h3 class="section-title text-purple-800 border-purple-800">03.5 YOUR PI SENDER WALLET</h3>
+        <p class="text-[10px] font-bold text-gray-700 mt-1 mb-1">Enter your Pi Wallet address used for payment:</p>
+        <input type="text" id="senderWallet" placeholder="e.g., GDVFVN4MMMKYUR6LO2DIC5STGBXBLK35XPKIPZUOY7ZMOYVJMEF3J45K" class="w-full bg-white border-2 border-black p-2 text-xs font-mono font-bold uppercase">
+        <p class="text-[9px] text-gray-500 mt-1 font-bold">💡 Copy and paste your wallet public address from your Pi Wallet app.</p>
+      </section>
+
+      <!-- 03.6 SYSTEM RECEIVING WALLET (COPY) -->
+      <section class="p-3 bg-emerald-50 border-2 border-black">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <h3 class="section-title text-emerald-900 border-emerald-900 mb-0">03.6 SYSTEM PAYMENT WALLET</h3>
+          <button type="button" onclick="copyReceiverWallet(this)" class="copy-btn">COPY ADDRESS</button>
+        </div>
+        <p class="text-[10px] font-bold text-gray-700 mb-1.5">Send exact Pi amount to this receiver wallet address:</p>
+        <div id="receiverWalletDisplay" class="w-full bg-white border-2 border-black p-2 text-[10px] font-mono font-black break-all select-all">GDVFVN4MMMKYUR6LO2DIC5STGBXBLK35XPKIPZUOY7ZMOYVJMEF3J45K</div>
+      </section>
+
+      <!-- 04. REGION & GENDER -->
+      <section class="space-y-4">
+        <div>
+          <h3 class="section-title">04. REGION</h3>
+          <select id="country" class="input-underline text-xs cursor-pointer font-bold">
+            <option value="" disabled>Select Region...</option>
+            <option value="KR" data-dial="+82" selected>South Korea (KR / +82)</option>
+            <option value="US" data-dial="+1">United States (US / +1)</option>
+            <option value="VN" data-dial="+84">Vietnam (VN / +84)</option>
+            <option value="GH" data-dial="+233">Ghana (GH / +233)</option>
+            <option value="AF" data-dial="+93">Afghanistan (AF / +93)</option>
+            <option value="AL" data-dial="+355">Albania (AL / +355)</option>
+            <option value="DZ" data-dial="+213">Algeria (DZ / +213)</option>
+            <option value="AD" data-dial="+376">Andorra (AD / +376)</option>
+            <option value="AO" data-dial="+244">Angola (AO / +244)</option>
+            <option value="AG" data-dial="+1-268">Antigua and Barbuda (AG / +1-268)</option>
+            <option value="AR" data-dial="+54">Argentina (AR / +54)</option>
+            <option value="AM" data-dial="+374">Armenia (AM / +374)</option>
+            <option value="AU" data-dial="+61">Australia (AU / +61)</option>
+            <option value="AT" data-dial="+43">Austria (AT / +43)</option>
+            <option value="AZ" data-dial="+994">Azerbaijan (AZ / +994)</option>
+            <option value="BS" data-dial="+1-242">Bahamas (BS / +1-242)</option>
+            <option value="BH" data-dial="+973">Bahrain (BH / +973)</option>
+            <option value="BD" data-dial="+880">Bangladesh (BD / +880)</option>
+            <option value="BB" data-dial="+1-246">Barbados (BB / +1-246)</option>
+            <option value="BY" data-dial="+375">Belarus (BY / +375)</option>
+            <option value="BE" data-dial="+32">Belgium (BE / +32)</option>
+            <option value="BZ" data-dial="+501">Belize (BZ / +501)</option>
+            <option value="BJ" data-dial="+229">Benin (BJ / +229)</option>
+            <option value="BT" data-dial="+975">Bhutan (BT / +975)</option>
+            <option value="BO" data-dial="+591">Bolivia (BO / +591)</option>
+            <option value="BA" data-dial="+387">Bosnia and Herzegovina (BA / +387)</option>
+            <option value="BW" data-dial="+267">Botswana (BW / +267)</option>
+            <option value="BR" data-dial="+55">Brazil (BR / +55)</option>
+            <option value="BN" data-dial="+673">Brunei (BN / +673)</option>
+            <option value="BG" data-dial="+359">Bulgaria (BG / +359)</option>
+            <option value="BF" data-dial="+226">Burkina Faso (BF / +226)</option>
+            <option value="BI" data-dial="+257">Burundi (BI / +257)</option>
+            <option value="CV" data-dial="+238">Cabo Verde (CV / +238)</option>
+            <option value="KH" data-dial="+855">Cambodia (KH / +855)</option>
+            <option value="CM" data-dial="+237">Cameroon (CM / +237)</option>
+            <option value="CA" data-dial="+1">Canada (CA / +1)</option>
+            <option value="CF" data-dial="+236">Central African Republic (CF / +236)</option>
+            <option value="TD" data-dial="+235">Chad (TD / +235)</option>
+            <option value="CL" data-dial="+56">Chile (CL / +56)</option>
+            <option value="CN" data-dial="+86">China (CN / +86)</option>
+            <option value="CO" data-dial="+57">Colombia (CO / +57)</option>
+            <option value="KM" data-dial="+269">Comoros (KM / +269)</option>
+            <option value="CG" data-dial="+242">Congo (CG / +242)</option>
+            <option value="CD" data-dial="+243">Congo, Democratic Republic of the (CD / +243)</option>
+            <option value="CR" data-dial="+506">Costa Rica (CR / +506)</option>
+            <option value="CI" data-dial="+225">Côte d'Ivoire (CI / +225)</option>
+            <option value="HR" data-dial="+385">Croatia (HR / +385)</option>
+            <option value="CU" data-dial="+53">Cuba (CU / +53)</option>
+            <option value="CY" data-dial="+357">Cyprus (CY / +357)</option>
+            <option value="CZ" data-dial="+420">Czechia (CZ / +420)</option>
+            <option value="DK" data-dial="+45">Denmark (DK / +45)</option>
+            <option value="DJ" data-dial="+253">Djibouti (DJ / +253)</option>
+            <option value="DM" data-dial="+1-767">Dominica (DM / +1-767)</option>
+            <option value="DO" data-dial="+1-809">Dominican Republic (DO / +1-809)</option>
+            <option value="EC" data-dial="+593">Ecuador (EC / +593)</option>
+            <option value="EG" data-dial="+20">Egypt (EG / +20)</option>
+            <option value="SV" data-dial="+503">El Salvador (SV / +503)</option>
+            <option value="GQ" data-dial="+240">Equatorial Guinea (GQ / +240)</option>
+            <option value="ER" data-dial="+291">Eritrea (ER / +291)</option>
+            <option value="EE" data-dial="+372">Estonia (EE / +372)</option>
+            <option value="SZ" data-dial="+268">Eswatini (SZ / +268)</option>
+            <option value="ET" data-dial="+251">Ethiopia (ET / +251)</option>
+            <option value="FJ" data-dial="+679">Fiji (FJ / +679)</option>
+            <option value="FI" data-dial="+358">Finland (FI / +358)</option>
+            <option value="FR" data-dial="+33">France (FR / +33)</option>
+            <option value="GA" data-dial="+241">Gabon (GA / +241)</option>
+            <option value="GM" data-dial="+220">Gambia (GM / +220)</option>
+            <option value="GE" data-dial="+995">Georgia (GE / +995)</option>
+            <option value="DE" data-dial="+49">Germany (DE / +49)</option>
+            <option value="GR" data-dial="+30">Greece (GR / +30)</option>
+            <option value="GD" data-dial="+1-473">Grenada (GD / +1-473)</option>
+            <option value="GT" data-dial="+502">Guatemala (GT / +502)</option>
+            <option value="GN" data-dial="+224">Guinea (GN / +224)</option>
+            <option value="GW" data-dial="+245">Guinea-Bissau (GW / +245)</option>
+            <option value="GY" data-dial="+592">Guyana (GY / +592)</option>
+            <option value="HT" data-dial="+509">Haiti (HT / +509)</option>
+            <option value="HN" data-dial="+504">Honduras (HN / +504)</option>
+            <option value="HK" data-dial="+852">Hong Kong (HK / +852)</option>
+            <option value="HU" data-dial="+36">Hungary (HU / +36)</option>
+            <option value="IS" data-dial="+354">Iceland (IS / +354)</option>
+            <option value="IN" data-dial="+91">India (IN / +91)</option>
+            <option value="ID" data-dial="+62">Indonesia (ID / +62)</option>
+            <option value="IR" data-dial="+98">Iran (IR / +98)</option>
+            <option value="IQ" data-dial="+964">Iraq (IQ / +964)</option>
+            <option value="IE" data-dial="+353">Ireland (IE / +353)</option>
+            <option value="IL" data-dial="+972">Israel (IL / +972)</option>
+            <option value="IT" data-dial="+39">Italy (IT / +39)</option>
+            <option value="JM" data-dial="+1-876">Jamaica (JM / +1-876)</option>
+            <option value="JP" data-dial="+81">Japan (JP / +81)</option>
+            <option value="JO" data-dial="+962">Jordan (JO / +962)</option>
+            <option value="KZ" data-dial="+7">Kazakhstan (KZ / +7)</option>
+            <option value="KE" data-dial="+254">Kenya (KE / +254)</option>
+            <option value="KI" data-dial="+686">Kiribati (KI / +686)</option>
+            <option value="KW" data-dial="+965">Kuwait (KW / +965)</option>
+            <option value="KG" data-dial="+996">Kyrgyzstan (KG / +996)</option>
+            <option value="LA" data-dial="+856">Laos (LA / +856)</option>
+            <option value="LV" data-dial="+371">Latvia (LV / +371)</option>
+            <option value="LB" data-dial="+961">Lebanon (LB / +961)</option>
+            <option value="LS" data-dial="+266">Lesotho (LS / +266)</option>
+            <option value="LR" data-dial="+231">Liberia (LR / +231)</option>
+            <option value="LY" data-dial="+218">Libya (LY / +218)</option>
+            <option value="LI" data-dial="+423">Liechtenstein (LI / +423)</option>
+            <option value="LT" data-dial="+370">Lithuania (LT / +370)</option>
+            <option value="LU" data-dial="+352">Luxembourg (LU / +352)</option>
+            <option value="MO" data-dial="+853">Macao (MO / +853)</option>
+            <option value="MG" data-dial="+261">Madagascar (MG / +261)</option>
+            <option value="MW" data-dial="+265">Malawi (MW / +265)</option>
+            <option value="MY" data-dial="+60">Malaysia (MY / +60)</option>
+            <option value="MV" data-dial="+960">Maldives (MV / +960)</option>
+            <option value="ML" data-dial="+223">Mali (ML / +223)</option>
+            <option value="MT" data-dial="+356">Malta (MT / +356)</option>
+            <option value="MH" data-dial="+692">Marshall Islands (MH / +692)</option>
+            <option value="MR" data-dial="+222">Mauritania (MR / +222)</option>
+            <option value="MU" data-dial="+230">Mauritius (MU / +230)</option>
+            <option value="MX" data-dial="+52">Mexico (MX / +52)</option>
+            <option value="FM" data-dial="+691">Micronesia (FM / +691)</option>
+            <option value="MD" data-dial="+373">Moldova (MD / +373)</option>
+            <option value="MC" data-dial="+377">Monaco (MC / +377)</option>
+            <option value="MN" data-dial="+976">Mongolia (MN / +976)</option>
+            <option value="ME" data-dial="+382">Montenegro (ME / +382)</option>
+            <option value="MA" data-dial="+212">Morocco (MA / +212)</option>
+            <option value="MZ" data-dial="+258">Mozambique (MZ / +258)</option>
+            <option value="MM" data-dial="+95">Myanmar (MM / +95)</option>
+            <option value="NA" data-dial="+264">Namibia (NA / +264)</option>
+            <option value="NR" data-dial="+674">Nauru (NR / +674)</option>
+            <option value="NP" data-dial="+977">Nepal (NP / +977)</option>
+            <option value="NL" data-dial="+31">Netherlands (NL / +31)</option>
+            <option value="NZ" data-dial="+64">New Zealand (NZ / +64)</option>
+            <option value="NI" data-dial="+505">Nicaragua (NI / +505)</option>
+            <option value="NE" data-dial="+227">Niger (NE / +227)</option>
+            <option value="NG" data-dial="+234">Nigeria (NG / +234)</option>
+            <option value="MK" data-dial="+389">North Macedonia (MK / +389)</option>
+            <option value="NO" data-dial="+47">Norway (NO / +47)</option>
+            <option value="OM" data-dial="+968">Oman (OM / +968)</option>
+            <option value="PK" data-dial="+92">Pakistan (PK / +92)</option>
+            <option value="PW" data-dial="+680">Palau (PW / +680)</option>
+            <option value="PS" data-dial="+970">Palestine (PS / +970)</option>
+            <option value="PA" data-dial="+507">Panama (PA / +507)</option>
+            <option value="PG" data-dial="+675">Papua New Guinea (PG / +675)</option>
+            <option value="PY" data-dial="+595">Paraguay (PY / +595)</option>
+            <option value="PE" data-dial="+51">Peru (PE / +51)</option>
+            <option value="PH" data-dial="+63">Philippines (PH / +63)</option>
+            <option value="PL" data-dial="+48">Poland (PL / +48)</option>
+            <option value="PT" data-dial="+351">Portugal (PT / +351)</option>
+            <option value="QA" data-dial="+974">Qatar (QA / +974)</option>
+            <option value="RO" data-dial="+40">Romania (RO / +40)</option>
+            <option value="RU" data-dial="+7">Russia (RU / +7)</option>
+            <option value="RW" data-dial="+250">Rwanda (RW / +250)</option>
+            <option value="KN" data-dial="+1-869">Saint Kitts and Nevis (KN / +1-869)</option>
+            <option value="LC" data-dial="+1-758">Saint Lucia (LC / +1-758)</option>
+            <option value="VC" data-dial="+1-784">Saint Vincent and the Grenadines (VC / +1-784)</option>
+            <option value="WS" data-dial="+685">Samoa (WS / +685)</option>
+            <option value="SM" data-dial="+378">San Marino (SM / +378)</option>
+            <option value="ST" data-dial="+239">Sao Tome and Principe (ST / +239)</option>
+            <option value="SA" data-dial="+966">Saudi Arabia (SA / +966)</option>
+            <option value="SN" data-dial="+221">Senegal (SN / +221)</option>
+            <option value="RS" data-dial="+381">Serbia (RS / +381)</option>
+            <option value="SC" data-dial="+248">Seychelles (SC / +248)</option>
+            <option value="SL" data-dial="+232">Sierra Leone (SL / +232)</option>
+            <option value="SG" data-dial="+65">Singapore (SG / +65)</option>
+            <option value="SK" data-dial="+421">Slovakia (SK / +421)</option>
+            <option value="SI" data-dial="+386">Slovenia (SI / +386)</option>
+            <option value="SB" data-dial="+677">Solomon Islands (SB / +677)</option>
+            <option value="SO" data-dial="+252">Somalia (SO / +252)</option>
+            <option value="ZA" data-dial="+27">South Africa (ZA / +27)</option>
+            <option value="SS" data-dial="+211">South Sudan (SS / +211)</option>
+            <option value="ES" data-dial="+34">Spain (ES / +34)</option>
+            <option value="LK" data-dial="+94">Sri Lanka (LK / +94)</option>
+            <option value="SD" data-dial="+249">Sudan (SD / +249)</option>
+            <option value="SR" data-dial="+597">Suriname (SR / +597)</option>
+            <option value="SE" data-dial="+46">Sweden (SE / +46)</option>
+            <option value="CH" data-dial="+41">Switzerland (CH / +41)</option>
+            <option value="SY" data-dial="+963">Syria (SY / +963)</option>
+            <option value="TW" data-dial="+886">Taiwan (TW / +886)</option>
+            <option value="TJ" data-dial="+992">Tajikistan (TJ / +992)</option>
+            <option value="TZ" data-dial="+255">Tanzania (TZ / +255)</option>
+            <option value="TH" data-dial="+66">Thailand (TH / +66)</option>
+            <option value="TL" data-dial="+670">Timor-Leste (TL / +670)</option>
+            <option value="TG" data-dial="+228">Togo (TG / +228)</option>
+            <option value="TO" data-dial="+676">Tonga (TO / +676)</option>
+            <option value="TT" data-dial="+1-868">Trinidad and Tobago (TT / +1-868)</option>
+            <option value="TN" data-dial="+216">Tunisia (TN / +216)</option>
+            <option value="TR" data-dial="+90">Turkey (TR / +90)</option>
+            <option value="TM" data-dial="+993">Turkmenistan (TM / +993)</option>
+            <option value="TV" data-dial="+688">Tuvalu (TV / +688)</option>
+            <option value="UG" data-dial="+256">Uganda (UG / +256)</option>
+            <option value="UA" data-dial="+380">Ukraine (UA / +380)</option>
+            <option value="AE" data-dial="+971">United Arab Emirates (AE / +971)</option>
+            <option value="GB" data-dial="+44">United Kingdom (GB / +44)</option>
+            <option value="UY" data-dial="+598">Uruguay (UY / +598)</option>
+            <option value="UZ" data-dial="+998">Uzbekistan (UZ / +998)</option>
+            <option value="VU" data-dial="+678">Vanuatu (VU / +678)</option>
+            <option value="VA" data-dial="+379">Vatican City (VA / +379)</option>
+            <option value="VE" data-dial="+58">Venezuela (VE / +58)</option>
+            <option value="YE" data-dial="+967">Yemen (YE / +967)</option>
+            <option value="ZM" data-dial="+260">Zambia (ZM / +260)</option>
+            <option value="ZW" data-dial="+263">Zimbabwe (ZW / +263)</option>
+          </select>
+        </div>
+        <div>
+          <h3 class="section-title">05. GENDER</h3>
+          <div class="flex gap-4 mt-2">
+            <label class="text-xs flex items-center gap-1 font-black cursor-pointer">
+              <input type="radio" name="gender" value="male" checked class="w-3 h-3 accent-black"> MALE
+            </label>
+            <label class="text-xs flex items-center gap-1 font-black cursor-pointer">
+              <input type="radio" name="gender" value="female" class="w-3 h-3 accent-black"> FEMALE
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. TARGET PLATFORMS -->
+      <section>
+        <h3 class="section-title">06. TARGET PLATFORMS (RATIO)</h3>
+        <div class="space-y-2.5">
+          <!-- 9:16 VERTICAL -->
+          <div class="p-2.5 border-2 border-black bg-gray-50">
+            <span class="block text-[11px] font-black mb-2 text-rose-600">VERTICAL (9:16) - SHORT FORM</span>
+            <div class="flex flex-wrap gap-2 text-[10px] font-black">
+              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
+                <input type="checkbox" name="platform" value="tiktok" checked class="accent-black platform-checkbox"> TIKTOK
+              </label>
+              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
+                <input type="checkbox" name="platform" value="shorts" checked class="accent-black platform-checkbox"> SHORTS
+              </label>
+              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
+                <input type="checkbox" name="platform" value="reels" class="platform-checkbox"> REELS
+              </label>
+              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
+                <input type="checkbox" name="platform" value="snapchat" class="platform-checkbox"> SNAPCHAT
+              </label>
+            </div>
+          </div>
+
+          <!-- 16:9 HORIZONTAL -->
+          <div class="p-2.5 border-2 border-black bg-gray-50">
+            <span class="block text-[11px] font-black mb-2 text-blue-600">HORIZONTAL (16:9) - MAIN VIDEO</span>
+            <div class="flex flex-wrap gap-2 text-[10px] font-black">
+              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
+                <input type="checkbox" name="platform" value="youtube" class="accent-black platform-checkbox"> YOUTUBE
+              </label>
+              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
+                <input type="checkbox" name="platform" value="twitter" class="platform-checkbox"> X (TWITTER)
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07. COPYRIGHT PROTECTION -->
+      <section class="p-3 bg-black text-white">
+        <h3 class="text-[10px] font-black mb-1 uppercase tracking-tighter">07. COPYRIGHT PROTECTION</h3>
+        <label class="flex items-center gap-2.5 text-[9px] cursor-pointer font-bold leading-tight">
+          <input type="checkbox" id="copyright" checked class="w-3.5 h-3.5 accent-white">
+          Embed On-chain TxID to protect your copyright permanently via Pi Governance.
+        </label>
+      </section>
+
+      <!-- SUBMIT & COST DISPLAY -->
+      <div class="pt-3 border-t-4 border-black">
+        <div class="bg-gray-100 p-2.5 border-2 border-black mb-3 space-y-1.5">
+          <div class="flex justify-between text-xs font-black">
+            <span>USD EQUIVALENT:</span>
+            <span id="usdTotal">$0.47 USD</span>
+          </div>
+          <div class="flex justify-between items-center text-sm font-black text-indigo-600 gap-2">
+            <span>RECIPIENT AMOUNT (PI):</span>
+            <div class="flex items-center gap-1.5">
+              <span id="piTotal">Calculating Pi...</span>
+              <button type="button" onclick="copyPiAmount(this)" class="copy-btn">COPY PI</button>
+            </div>
+          </div>
+          <p class="text-[9px] font-bold text-rose-700 leading-tight">
+            ⚠️ Note: Pi Network transaction fee (0.01 Pi) is added separately in Pi Wallet.
+          </p>
+          <div class="pt-1.5 border-t border-gray-300 flex justify-between text-[9px] font-bold text-gray-600">
+            <span>APPLIED PI RATE:</span>
+            <span id="appliedRateText" class="font-mono">1 Pi = $0.0519 USD (Direct Sync)</span>
+          </div>
+          <div class="pt-1.5 border-t border-dashed border-gray-300 flex items-center justify-between gap-2 text-[9px] font-bold text-gray-700">
+            <span>FEEDBACK / BUG REPORT ONLY:</span>
+            <button type="button" onclick="copySupportEmail(this)" class="copy-btn">COPY EMAIL</button>
+          </div>
+        </div>
+        <button onclick="submitOrder()" id="submitBtn" class="w-full bg-black text-white font-black py-4 text-xs hover:bg-zinc-800 transition active:scale-95 uppercase tracking-widest border-2 border-black shadow-lg">
+          [ SUBMIT & START AI EDITING ]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SYSTEM_RECEIVER_WALLET = "GDVFVN4MMMKYUR6LO2DIC5STGBXBLK35XPKIPZUOY7ZMOYVJMEF3J45K";
+    const SUPPORT_EMAIL = "jjulddugi80@gmail.com";
+    const DEFAULT_D_FACTOR = "1.00";
+    const BASE_PLATFORM_STORAGE_KEY = "last_new_order_platform_count";
+
+    let isSubmitting = false;
+    let currentPiPriceUsd = 0.0519;
+    let lastCalculatedUsd = "0.47";
+    let lastCalculatedPi = "9.0500";
+
+    function generateNonce2() {
+      const n = Math.floor(Math.random() * 100);
+      return String(n).padStart(2, '0');
+    }
+    const paymentNonce2 = generateNonce2();
+
     try {
-      const parsed = JSON.parse(cleaned);
-      if (parsed && typeof parsed === "object") {
-        return parsed;
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
       }
     } catch (e) {}
-  }
-  return null;
-};
 
-for (const nodeName of [
-  "6.제미니_의도분석",
-  "5-4.제미니용_포장",
-  "폼데이터_맥북저장(SSH)",
-  "5-1.직링_다운로드(SSH)",
-  "식별코드_생성",
-  "매칭완료If",
-]) {
-  try {
-    const nJson = $(nodeName).first()?.json;
-    if (nJson && typeof nJson === "object") {
-      const geminiParsed = extractGeminiObject(nJson);
-      if (geminiParsed) {
-        fallbackSources.unshift(geminiParsed);
-      }
-      fallbackSources.push(nJson);
-      if (nJson.orderData && typeof nJson.orderData === "object") {
-        fallbackSources.push(nJson.orderData);
-      }
-      if (nJson.data && typeof nJson.data === "object") {
-        fallbackSources.push(nJson.data);
+    async function copyToClipboard(text) {
+      const cleanText = String(text ?? "").trim();
+      if (!cleanText) return false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(cleanText);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = cleanText;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (err) {
+        return false;
       }
     }
-  } catch (e) {}
-}
 
-const directGeminiParsed = extractGeminiObject(firstJson);
-if (directGeminiParsed) {
-  fallbackSources.unshift(directGeminiParsed);
-}
-
-let rawContactPhone = "";
-let phoneEnabledRaw = undefined;
-let resolvedChatId = "";
-let resolvedOrderCode = "";
-let resolvedPlatform = "";
-let resolvedInputPath = "";
-let resolvedTemplateId = "";
-let resolvedTitleText = "";
-let resolvedBottomText = "";
-let resolvedSubtitleText = "";
-
-for (const src of fallbackSources) {
-  if (!src || typeof src !== "object") continue;
-
-  const candidatePhone = String(
-    src.contact_phone ??
-    src.contactPhone ??
-    src.phone ??
-    ""
-  ).trim();
-  if (!rawContactPhone && candidatePhone) {
-    rawContactPhone = candidatePhone;
-  }
-
-  if (
-    phoneEnabledRaw === undefined &&
-    (src.contact_phone_enabled !== undefined || src.contactPhoneEnabled !== undefined)
-  ) {
-    phoneEnabledRaw = src.contact_phone_enabled ?? src.contactPhoneEnabled;
-  }
-
-  const candidateChatId = String(
-    src.chat_id ??
-    src.chatId ??
-    src.telegram_chat_id ??
-    src.user_chat_id ??
-    ""
-  ).trim();
-  if (!resolvedChatId && candidateChatId) {
-    resolvedChatId = candidateChatId;
-  }
-
-  const candidateOrderCode = String(
-    src.order_code ??
-    src.orderCode ??
-    src.order_id ??
-    src.orderId ??
-    ""
-  ).trim();
-  if (!resolvedOrderCode && candidateOrderCode) {
-    resolvedOrderCode = candidateOrderCode;
-  }
-
-  const rawPlat = src.platform ?? src.platforms ?? src.target_platform ?? "";
-  const candidatePlatform = Array.isArray(rawPlat)
-    ? rawPlat.map((p) => String(p || "").trim()).filter(Boolean).join(", ")
-    : String(rawPlat || "").trim();
-  if (!resolvedPlatform && candidatePlatform) {
-    resolvedPlatform = candidatePlatform;
-  }
-
-  const candidateInput = String(
-    src.input_path ??
-    src.video_path ??
-    src.source_video_path ??
-    src.local_video_path ??
-    ""
-  ).trim();
-  if (!resolvedInputPath && candidateInput) {
-    resolvedInputPath = candidateInput;
-  }
-
-  const candidateTpl = String(
-    src.template_id ??
-    src.template ??
-    src.template_code ??
-    src.style ??
-    src.preset ??
-    ""
-  ).trim().toUpperCase();
-  if (!resolvedTemplateId && candidateTpl) {
-    resolvedTemplateId = candidateTpl;
-  }
-
-  const candidateTitle = String(
-    src.top_title ??
-    src.title_text ??
-    src.headline ??
-    src.caption_text ??
-    src.promo_text ??
-    src.gourmet_text ??
-    ""
-  ).trim();
-  if (!resolvedTitleText && candidateTitle) {
-    resolvedTitleText = candidateTitle;
-  }
-
-  const candidateBottom = String(
-    src.bottom_text ??
-    src.sub_caption ??
-    src.footer_text ??
-    ""
-  ).trim();
-  if (!resolvedBottomText && candidateBottom) {
-    resolvedBottomText = candidateBottom;
-  }
-
-  const candidateSubtitle = String(
-    src.subtitle_text ??
-    src.bottom_caption ??
-    src.highlight_caption ??
-    ""
-  ).trim();
-  if (!resolvedSubtitleText && candidateSubtitle) {
-    resolvedSubtitleText = candidateSubtitle;
-  }
-}
-
-const TEMPLATES = {
-  T02: {
-    name: "T02_WHITE_BAND_BLACK_PINK",
-    defaultTitle: "오늘의 주목 스토리\n놓치면 후회할 핵심 포인트",
-    titleSize: 62,
-    lineGap: 76,
-    phoneSize: 32,
-    padColor: "white",
-    line1Color: "black",
-    line2Color: "0xE11D48",
-    accentBarColor: "0xE11D48",
-  },
-  T04: {
-    name: "T04_BLACK_BAND_YELLOW_WHITE",
-    defaultTitle: "오늘의 주목 스토리\n놓치면 후회할 핵심 포인트",
-    titleSize: 62,
-    lineGap: 76,
-    phoneSize: 32,
-    padColor: "black",
-    line1Color: "yellow",
-    line2Color: "white",
-    accentBarColor: "yellow",
-  },
-  T01: {
-    name: "T01_WHITE_BAND_BLACK_PINK",
-    defaultTitle: "오늘의 주목 스토리\n놓치면 후회할 핵심 포인트",
-    titleSize: 62,
-    lineGap: 76,
-    phoneSize: 32,
-    padColor: "white",
-    line1Color: "black",
-    line2Color: "0xE11D48",
-    accentBarColor: "0xE11D48",
-  },
-  T03: {
-    name: "T03_BLACK_BAND_YELLOW_WHITE",
-    defaultTitle: "오늘의 주목 스토리\n놓치면 후회할 핵심 포인트",
-    titleSize: 62,
-    lineGap: 76,
-    phoneSize: 32,
-    padColor: "black",
-    line1Color: "yellow",
-    line2Color: "white",
-    accentBarColor: "yellow",
-  },
-};
-
-const normalizedTplKey = resolvedTemplateId.startsWith("T") && TEMPLATES[resolvedTemplateId]
-  ? resolvedTemplateId
-  : resolvedTemplateId.includes("DARK") || resolvedTemplateId.includes("BLACK") || resolvedTemplateId.includes("검정")
-    ? "T04"
-    : resolvedTemplateId.includes("WHITE") || resolvedTemplateId.includes("흰색") || resolvedTemplateId.includes("GOURMET")
-      ? "T02"
-      : "T04";
-
-const activeTemplate = TEMPLATES[normalizedTplKey] || TEMPLATES.T04;
-
-const finalChatId = resolvedChatId || String(firstJson.chat_id || "").trim() || "8640140792";
-const finalOrderCode =
-  resolvedOrderCode ||
-  String(firstJson.order_code || "").trim() ||
-  "ORD_1796101414392_8640140792";
-const finalPlatformText =
-  resolvedPlatform ||
-  String(firstJson.platform || "").trim() ||
-  "tiktok, shorts, reels";
-
-const platformList = String(finalPlatformText || "")
-  .split(",")
-  .map((p) => p.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""))
-  .filter(Boolean);
-
-const basePlatforms = platformList.length > 0 ? platformList : ["tiktok", "shorts", "reels"];
-
-const renderJobs = basePlatforms.map((plat) => ({
-  key: plat,
-  fileName: `output_${plat}.mp4`,
-  width: 1080,
-  height: 1920,
-}));
-
-const isPhoneEnabled =
-  phoneEnabledRaw === undefined
-    ? Boolean(rawContactPhone)
-    : Boolean(phoneEnabledRaw) && Boolean(rawContactPhone);
-
-const escapeDrawtext = (str) =>
-  String(str || "")
-    .replace(/\\/g, "\\\\")
-    .replace(/'/g, "\\'")
-    .replace(/:/g, "\\:")
-    .replace(/%/g, "\\%");
-
-const splitToTwoLines = (text, maxCharsPerLine = 13) => {
-  const cleaned = String(text || "").replace(/\r\n/g, "\n").trim();
-  if (!cleaned) return ["", ""];
-  if (cleaned.includes("\n")) {
-    const parts = cleaned.split("\n").map((s) => s.trim()).filter(Boolean);
-    return [parts[0] || "", parts.slice(1).join(" ") || ""];
-  }
-  if (cleaned.length <= maxCharsPerLine) {
-    return [cleaned, ""];
-  }
-  const words = cleaned.split(/\s+/);
-  if (words.length > 1) {
-    let line1 = "";
-    let idx = 0;
-    for (; idx < words.length; idx++) {
-      const next = line1 ? `${line1} ${words[idx]}` : words[idx];
-      if (next.length > maxCharsPerLine && line1) break;
-      line1 = next;
+    function flashCopyButton(btnEl, copiedText = "COPIED!") {
+      if (!btnEl) return;
+      const original = btnEl.dataset.originalLabel || btnEl.innerText;
+      btnEl.dataset.originalLabel = original;
+      btnEl.innerText = copiedText;
+      if (btnEl._copyTimer) clearTimeout(btnEl._copyTimer);
+      btnEl._copyTimer = setTimeout(() => {
+        btnEl.innerText = original;
+      }, 1500);
     }
-    const line2 = words.slice(idx).join(" ").trim();
-    if (line2) return [line1, line2];
-  }
-  return [
-    cleaned.slice(0, maxCharsPerLine).trim(),
-    cleaned.slice(maxCharsPerLine).trim(),
-  ];
-};
 
-const titleText = resolvedTitleText || activeTemplate.defaultTitle || "";
-const [titleLine1, titleLine2] = splitToTwoLines(titleText, 13);
-const safeLine1 = titleLine1 ? escapeDrawtext(titleLine1) : "";
-const safeLine2 = titleLine2 ? escapeDrawtext(titleLine2) : "";
-const safePhone = isPhoneEnabled ? escapeDrawtext(rawContactPhone) : "";
-const safeBottomText = resolvedBottomText ? escapeDrawtext(resolvedBottomText) : "";
-const safeSubtitleText = resolvedSubtitleText ? escapeDrawtext(resolvedSubtitleText) : "";
+    async function copyReceiverWallet(btnEl) {
+      const ok = await copyToClipboard(SYSTEM_RECEIVER_WALLET);
+      flashCopyButton(btnEl, ok ? "COPIED!" : "FAILED");
+    }
 
-const defaultOrderDir = `/Users/dreamfactory/n8n_data/${finalOrderCode}`;
-const defaultInputPath = `${defaultOrderDir}/input.mp4`;
+    async function copyPiAmount(btnEl) {
+      const ok = await copyToClipboard(lastCalculatedPi);
+      flashCopyButton(btnEl, ok ? "COPIED!" : "FAILED");
+    }
 
-const inputPath =
-  resolvedInputPath && resolvedInputPath !== "/Users/dreamfactory/n8n_files/input.mp4"
-    ? resolvedInputPath
-    : defaultInputPath;
+    async function copySupportEmail(btnEl) {
+      const ok = await copyToClipboard(SUPPORT_EMAIL);
+      flashCopyButton(btnEl, ok ? "COPIED!" : "FAILED");
+    }
 
-const orderDir = inputPath.includes("/")
-  ? inputPath.slice(0, inputPath.lastIndexOf("/"))
-  : defaultOrderDir;
+    function getTelegramChatId() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryChatId = params.get('chat_id') || params.get('chatId') || params.get('tg_id');
+        if (queryChatId && String(queryChatId).trim() !== "") {
+          return String(queryChatId).trim();
+        }
+      } catch (e) {}
 
-const safeFont = String(
-  firstJson.font_path ??
-  "/System/Library/Fonts/AppleSDGothicNeo.ttc"
-).trim();
+      try {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        const directId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+        if (directId) return String(directId).trim();
 
-const startSec = Number(firstJson.start_sec ?? 0) || 0;
-const endSec = Number(firstJson.end_sec ?? 15) || 15;
+        if (tg && typeof tg.initData === 'string' && tg.initData.length > 0) {
+          const initParams = new URLSearchParams(tg.initData);
+          const userStr = initParams.get('user');
+          if (userStr) {
+            const userObj = JSON.parse(userStr);
+            if (userObj && userObj.id) return String(userObj.id).trim();
+          }
+        }
+      } catch (e) {}
 
-const buildFilterForTemplate = ({ width, height }) => {
-  const videoBoxW = width - 40; // 1040px
-  const videoBoxH = 1380;
-  const videoTopY = 320;
-  const padColor = activeTemplate.padColor || "white";
-  const isDarkBand = padColor === "black";
+      return "";
+    }
 
-  const line1Color = activeTemplate.line1Color || (isDarkBand ? "yellow" : "black");
-  const line2Color = activeTemplate.line2Color || (isDarkBand ? "white" : "0xE11D48");
-  const accentBarColor = activeTemplate.accentBarColor || line2Color;
+    function getOrderCode() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryOrderCode = params.get('order_code') || params.get('orderCode');
+        if (queryOrderCode && String(queryOrderCode).trim() !== "") {
+          return String(queryOrderCode).trim();
+        }
+      } catch (e) {}
 
-  const subTextColor = isDarkBand ? "white@0.88" : "black@0.85";
-  const phoneColor = isDarkBand ? "white@0.78" : "black@0.75";
-  const frameBorderColor = isDarkBand ? "0x374151" : "0xD1D5DB";
+      return "";
+    }
 
-  const padFilter =
-    `[0:v]scale=${videoBoxW}:${videoBoxH}:force_original_aspect_ratio=decrease,` +
-    `pad=${width}:${height}:(ow-iw)/2:${videoTopY}:color=${padColor}[vbase]`;
+    function getSavedNewOrderPlatformCount() {
+      try {
+        const saved = localStorage.getItem(BASE_PLATFORM_STORAGE_KEY);
+        const parsed = saved !== null ? parseInt(saved, 10) : 0;
+        return Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      } catch (e) {
+        return 0;
+      }
+    }
 
-  const filters = [];
+    function saveNewOrderPlatformCount(count) {
+      try {
+        localStorage.setItem(BASE_PLATFORM_STORAGE_KEY, String(Math.max(0, count)));
+      } catch (e) {}
+    }
 
-  if (safeLine1 || safeLine2) {
-    filters.push(
-      `drawbox=x=${Math.round((width - 280) / 2)}:y=84:w=280:h=8:color=${accentBarColor}:t=fill`
-    );
-  }
-  if (safeLine1) {
-    filters.push(
-      `drawtext=fontfile='${safeFont}':text='${safeLine1}':fontsize=${activeTemplate.titleSize}:fontcolor=${line1Color}:x=(w-text_w)/2:y=115`
-    );
-  }
-  if (safeLine2) {
-    filters.push(
-      `drawtext=fontfile='${safeFont}':text='${safeLine2}':fontsize=${activeTemplate.titleSize}:fontcolor=${line2Color}:x=(w-text_w)/2:y=${115 + activeTemplate.lineGap}`
-    );
-  }
+    async function fetchLivePiPrice() {
+      try {
+        const savedPrice = localStorage.getItem('cached_pi_price');
+        const savedTime = localStorage.getItem('cached_pi_time');
+        const TEN_MINUTES = 10 * 60 * 1000;
+        if (savedPrice && savedTime && (Date.now() - parseInt(savedTime) < TEN_MINUTES)) {
+          currentPiPriceUsd = parseFloat(savedPrice);
+          updateTotalCost();
+          return;
+        }
+        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd', {
+          signal: AbortSignal.timeout(4000)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const livePrice = data['pi-network']?.usd;
+          if (livePrice && !isNaN(parseFloat(livePrice))) {
+            currentPiPriceUsd = parseFloat(livePrice);
+            localStorage.setItem('cached_pi_price', currentPiPriceUsd);
+            localStorage.setItem('cached_pi_time', Date.now());
+          }
+        }
+      } catch (e) {
+        const fallbackPrice = localStorage.getItem('cached_pi_price');
+        if (fallbackPrice) currentPiPriceUsd = parseFloat(fallbackPrice);
+      }
+      updateTotalCost();
+    }
 
-  filters.push(
-    `drawbox=x=18:y=${videoTopY - 2}:w=${videoBoxW + 4}:h=${videoBoxH + 4}:color=${frameBorderColor}:t=3`
-  );
+    fetchLivePiPrice();
 
-  if (safeSubtitleText) {
-    filters.push(
-      `drawtext=fontfile='${safeFont}':text='${safeSubtitleText}':fontsize=44:fontcolor=white:borderw=3.5:bordercolor=black@0.95:box=1:boxcolor=black@0.55:boxborderw=10:x=(w-text_w)/2:y=${videoTopY + videoBoxH - 125}`
-    );
-  }
-  if (safeBottomText) {
-    filters.push(
-      `drawtext=fontfile='${safeFont}':text='${safeBottomText}':fontsize=32:fontcolor=${subTextColor}:x=36:y=1755`
-    );
-  }
-  if (safePhone) {
-    filters.push(
-      `drawtext=fontfile='${safeFont}':text='${safePhone}':enable='between(t,${startSec},${endSec})':fontsize=${activeTemplate.phoneSize}:fontcolor=${phoneColor}:x=w-text_w-36:y=1760`
-    );
-  }
+    function formatPiWithNonce(estimatedPi, nonce2) {
+      const baseTwoDecimals = Number(estimatedPi).toFixed(2);
+      return `${baseTwoDecimals}${nonce2}`;
+    }
 
-  return filters.length > 0
-    ? `${padFilter};[vbase]${filters.join(",")}[vout]`
-    : `${padFilter};[vbase]copy[vout]`;
-};
+    function updateTotalCost() {
+      const orderTypeElement = document.querySelector('input[name="order_type"]:checked');
+      const orderType = orderTypeElement ? orderTypeElement.value : 'NEW';
+      const checkedPlatforms = document.querySelectorAll('input[name="platform"]:checked');
+      const selectedCount = checkedPlatforms.length;
 
-const perJobCommands = renderJobs.map((job) => {
-  const outFile = `${orderDir}/${job.fileName}`;
-  const filterComplex = buildFilterForTemplate(job);
-  return (
-    `/opt/homebrew/bin/ffmpeg -y -i "${inputPath}" ` +
-    `-filter_complex "${filterComplex}" -map "[vout]" -map "0:a?" ` +
-    `-c:v libx264 -preset fast -crf 23 -c:a aac "${outFile}"`
-  );
-});
+      let usdAmount = 0.25;
+      if (orderType === 'REV') {
+        const baseNewCount = getSavedNewOrderPlatformCount();
+        const extraPlatforms = Math.max(0, selectedCount - baseNewCount);
+        usdAmount = 0.05 + (extraPlatforms * 0.10);
+      } else {
+        usdAmount = 0.25 + (selectedCount * 0.10);
+      }
 
-const outputPaths = renderJobs.map((job) => `${orderDir}/${job.fileName}`);
-const primaryOutputPath = outputPaths[0] || `${orderDir}/output_tiktok.mp4`;
+      const totalUsdWithFee = usdAmount * 1.05;
+      const estimatedPi = totalUsdWithFee / currentPiPriceUsd;
 
-const ffmpegCmd =
-  `rm -f "${orderDir}"/output_*.mp4 && mkdir -p "${orderDir}" && ` +
-  perJobCommands.join(" && ");
+      lastCalculatedUsd = totalUsdWithFee.toFixed(2);
+      lastCalculatedPi = formatPiWithNonce(estimatedPi, paymentNonce2);
 
-return [
-  {
-    json: {
-      ...firstJson,
-      template_id: normalizedTplKey,
-      template_name: activeTemplate.name,
-      title_line_1: titleLine1,
-      title_line_2: titleLine2,
-      subtitle_text: resolvedSubtitleText,
-      chat_id: finalChatId,
-      order_code: finalOrderCode,
-      platform: finalPlatformText,
-      platforms: renderJobs.map((j) => j.key),
-      video_count: renderJobs.length,
-      input_path: inputPath,
-      output_path: primaryOutputPath,
-      output_paths: outputPaths,
-      contact_phone_enabled: isPhoneEnabled,
-      contact_phone: isPhoneEnabled ? rawContactPhone : "",
-      ffmpeg_cmd: ffmpegCmd,
-      command: ffmpegCmd,
-    },
-  },
-];
+      const usdTotalEl = document.getElementById('usdTotal');
+      const piTotalEl = document.getElementById('piTotal');
+      const appliedRateEl = document.getElementById('appliedRateText');
+
+      if (usdTotalEl) usdTotalEl.innerText = `$${lastCalculatedUsd} USD (incl. 5% fee)`;
+      if (piTotalEl) piTotalEl.innerText = `≈ ${lastCalculatedPi} Pi`;
+      if (appliedRateEl) appliedRateEl.innerText = `1 Pi = $${currentPiPriceUsd.toFixed(4)} USD (Direct Sync)`;
+    }
+
+    document.querySelectorAll('input[name="platform"]').forEach(checkbox => {
+      checkbox.addEventListener('change', updateTotalCost);
+    });
+
+    document.querySelectorAll('input[name="order_type"]').forEach(radio => {
+      radio.addEventListener('change', updateTotalCost);
+    });
+
+    async function submitOrder() {
+      if (isSubmitting) return;
+
+      const chatId = getTelegramChatId();
+      if (!chatId) {
+        alert("⚠️ Please open this form inside the Telegram Mini App.");
+        return;
+      }
+
+      const countrySelect = document.getElementById('country');
+      if (!countrySelect.value) {
+        alert("Please select a Region!");
+        countrySelect.focus();
+        return;
+      }
+
+      const senderWalletInput = document.getElementById('senderWallet');
+      const senderWallet = senderWalletInput ? senderWalletInput.value.trim() : "";
+      if (!senderWallet) {
+        alert("Please enter your Pi Sender Wallet address!");
+        senderWalletInput.focus();
+        return;
+      }
+
+      isSubmitting = true;
+      const btn = document.getElementById('submitBtn');
+      if (btn) {
+        btn.innerText = "SENDING TO AI FACTORY... 🚀";
+        btn.disabled = true;
+      }
+
+      const orderCode = getOrderCode();
+      const orderType = document.querySelector('input[name="order_type"]:checked').value;
+      const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(p => p.value);
+      const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+      const genderValue = document.querySelector('input[name="gender"]:checked')?.value || "male";
+      const copyrightProtected = document.getElementById('copyright')?.checked ?? true;
+      const topSubtitleVal = document.getElementById('topSubtitle')?.value.trim() || "";
+      const videoCaptionVal = document.getElementById('videoCaption')?.value.trim() || "";
+
+      const data = {
+        action: "PIONEER_ORDER",
+        chat_id: chatId,
+        order_code: orderCode,
+        sender_wallet: senderWallet,
+        order_type: orderType,
+        top_title: topSubtitleVal,
+        subtitle: topSubtitleVal || videoCaptionVal,
+        video_caption: videoCaptionVal,
+        subtitle_text: videoCaptionVal,
+        prompt: document.getElementById('prompt').value,
+        country_code: countrySelect.value,
+        country_dial: selectedOption.getAttribute('data-dial'),
+        gender: genderValue,
+        platforms: platforms,
+        copyright_protection: copyrightProtected,
+        v_factor: String(currentPiPriceUsd),
+        n_factor: paymentNonce2,
+        d_factor: DEFAULT_D_FACTOR,
+        calculated_pi_price: currentPiPriceUsd,
+        total_usd: lastCalculatedUsd,
+        estimated_pi: lastCalculatedPi,
+        payment_nonce: paymentNonce2,
+        decimal_suffix: paymentNonce2,
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        const response = await fetch("https://app.dreamfactory.top/webhook/pioneer-order", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+          if (orderType === 'NEW') {
+            saveNewOrderPlatformCount(platforms.length);
+          }
+          alert("🚀 주문이 성공적으로 접수되었습니다!");
+          if (window.Telegram?.WebApp?.close) window.Telegram.WebApp.close();
+        } else {
+          alert("⚠️ 전송 실패: 서버 응답 코드(" + response.status + ")");
+          if (btn) {
+            btn.innerText = "[ SUBMIT & START AI EDITING ]";
+            btn.disabled = false;
+          }
+          isSubmitting = false;
+        }
+      } catch (error) {
+        alert("⚠️ 통신 에러가 발생했습니다.");
+        if (btn) {
+          btn.innerText = "[ SUBMIT & START AI EDITING ]";
+          btn.disabled = false;
+        }
+        isSubmitting = false;
+      }
+    }
+  </script>
+</body>
+</html>
