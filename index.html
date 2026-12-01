@@ -379,7 +379,7 @@
         </div>
       </section>
 
-      <!-- 06. TARGET PLATFORMS -->
+      <!-- 06. TARGET PLATFORMS (5 PLATFORMS) -->
       <section>
         <h3 class="section-title">06. TARGET PLATFORMS (RATIO)</h3>
         <div class="space-y-2.5">
@@ -402,28 +402,31 @@
             </div>
           </div>
 
-          <!-- 16:9 HORIZONTAL -->
+          <!-- X (TWITTER) -->
           <div class="p-2.5 border-2 border-black bg-gray-50">
-            <span class="block text-[11px] font-black mb-2 text-blue-600">HORIZONTAL (16:9) - MAIN VIDEO</span>
+            <span class="block text-[11px] font-black mb-2 text-blue-600">X (TWITTER)</span>
             <div class="flex flex-wrap gap-2 text-[10px] font-black">
               <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
-                <input type="checkbox" name="platform" value="youtube" class="accent-black platform-checkbox"> YOUTUBE
-              </label>
-              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
-                <input type="checkbox" name="platform" value="twitter" class="platform-checkbox"> X (TWITTER)
+                <input type="checkbox" name="platform" value="twitter" class="accent-black platform-checkbox"> X (TWITTER)
               </label>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 07. COPYRIGHT PROTECTION -->
-      <section class="p-3 bg-black text-white">
-        <h3 class="text-[10px] font-black mb-1 uppercase tracking-tighter">07. COPYRIGHT PROTECTION</h3>
+      <!-- 07. MERCHANT / AGENT PHONE -->
+      <section class="p-3 bg-black text-white space-y-2">
+        <h3 class="text-[10px] font-black uppercase tracking-tighter">07. MERCHANT / AGENT PHONE</h3>
         <label class="flex items-center gap-2.5 text-[9px] cursor-pointer font-bold leading-tight">
-          <input type="checkbox" id="copyright" checked class="w-3.5 h-3.5 accent-white">
-          Embed On-chain TxID to protect your copyright permanently via Pi Governance.
+          <input type="checkbox" id="includeContactPhone" onchange="toggleContactPhoneField()" class="w-3.5 h-3.5 accent-white">
+          Include merchant or agent phone number (only applied when entered).
         </label>
+        <div id="contactPhoneWrapper" class="hidden pt-1">
+          <input type="tel" id="contactPhone" placeholder="Enter phone number (e.g., 01012345678)" class="w-full bg-white text-black border-2 border-white p-2 text-xs font-bold outline-none">
+          <p class="text-[9px] text-amber-300 font-bold mt-1">
+            💡 Checked with no number entered will leave it blank.
+          </p>
+        </div>
       </section>
 
       <!-- SUBMIT & COST DISPLAY -->
@@ -534,6 +537,22 @@
     async function copySupportEmail(btnEl) {
       const ok = await copyToClipboard(SUPPORT_EMAIL);
       flashCopyButton(btnEl, ok ? "COPIED!" : "FAILED");
+    }
+
+    function toggleContactPhoneField() {
+      const checkbox = document.getElementById('includeContactPhone');
+      const wrapper = document.getElementById('contactPhoneWrapper');
+      const phoneInput = document.getElementById('contactPhone');
+      const isChecked = Boolean(checkbox && checkbox.checked);
+
+      if (wrapper) {
+        wrapper.classList.toggle('hidden', !isChecked);
+      }
+      if (!isChecked && phoneInput) {
+        phoneInput.value = "";
+      } else if (isChecked && phoneInput) {
+        phoneInput.focus();
+      }
     }
 
     function getTelegramChatId() {
@@ -701,7 +720,16 @@
       const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(p => p.value);
       const selectedOption = countrySelect.options[countrySelect.selectedIndex];
       const genderValue = document.querySelector('input[name="gender"]:checked')?.value || "male";
-      const copyrightProtected = document.getElementById('copyright')?.checked ?? true;
+
+      const includeContactPhone = Boolean(document.getElementById('includeContactPhone')?.checked);
+      const rawPhone = includeContactPhone
+        ? (document.getElementById('contactPhone')?.value || "").trim()
+        : "";
+      const dialCode = (selectedOption?.getAttribute('data-dial') || "").trim();
+      const hasPhoneValue = Boolean(includeContactPhone && rawPhone);
+      const contactPhone = hasPhoneValue
+        ? (rawPhone.startsWith('+') ? rawPhone : `${dialCode} ${rawPhone}`.trim())
+        : "";
 
       const data = {
         action: "PIONEER_ORDER",
@@ -712,10 +740,11 @@
         subtitle: document.getElementById('subtitle').value,
         prompt: document.getElementById('prompt').value,
         country_code: countrySelect.value,
-        country_dial: selectedOption.getAttribute('data-dial'),
+        country_dial: dialCode,
         gender: genderValue,
         platforms: platforms,
-        copyright_protection: copyrightProtected,
+        contact_phone_enabled: hasPhoneValue,
+        contact_phone: contactPhone,
         v_factor: String(currentPiPriceUsd),
         n_factor: paymentNonce2,
         d_factor: DEFAULT_D_FACTOR,
