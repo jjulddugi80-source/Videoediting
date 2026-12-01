@@ -121,29 +121,10 @@
         <p class="text-[9px] font-bold text-amber-900 mt-2">⚡ Special launch promotion active.</p>
       </section>
 
-      <!-- 01. TOP SUBTITLE, VIDEO CAPTION & MERCHANT PHONE -->
-      <section class="space-y-4">
-        <div>
-          <h3 class="section-title">01. TOP SUBTITLE (TITLE)</h3>
-          <input type="text" id="topSubtitle" class="input-underline text-xs" placeholder="Short top title (e.g. Daily Moments / Calm Story)">
-          <p class="text-[9px] text-gray-500 mt-1 font-bold">💡 Top area short title. Leave blank for automatic title.</p>
-        </div>
-        <div>
-          <h3 class="section-title">01-2. VIDEO CAPTION (SHORT OR LONG)</h3>
-          <input type="text" id="videoCaption" class="input-underline text-xs" placeholder="Caption shown inside the video frame (short or long)">
-          <p class="text-[9px] text-gray-500 mt-1 font-bold">💡 Fitted and wrapped automatically inside the video frame.</p>
-        </div>
-        <div class="p-3 bg-rose-50 border-2 border-black">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <h3 class="section-title text-rose-800 border-rose-800 mb-0">01-3. LOCAL MERCHANT PHONE (BOTTOM RIGHT)</h3>
-            <label class="flex items-center gap-1.5 text-[10px] font-black cursor-pointer">
-              <input type="checkbox" id="contactPhoneEnabled" checked class="accent-black w-3.5 h-3.5">
-              <span>SHOW</span>
-            </label>
-          </div>
-          <input type="tel" id="contactPhone" class="input-underline text-xs" placeholder="e.g., 010-1234-5678 or +82 10-1234-5678">
-          <p class="text-[9px] text-gray-600 mt-1 font-bold">💡 Printed on the bottom-right corner of the edited video.</p>
-        </div>
+      <!-- 01. SCREEN SUBTITLE -->
+      <section>
+        <h3 class="section-title">01. SCREEN SUBTITLE</h3>
+        <input type="text" id="subtitle" class="input-underline text-xs uppercase" placeholder="Text to burn (e.g. TIN NÓNG HÔM NAY)">
       </section>
 
       <!-- 02. MEDIA UPLOAD GUIDE -->
@@ -398,7 +379,7 @@
         </div>
       </section>
 
-      <!-- 06. TARGET PLATFORMS -->
+      <!-- 06. TARGET PLATFORMS (5 PLATFORMS) -->
       <section>
         <h3 class="section-title">06. TARGET PLATFORMS (RATIO)</h3>
         <div class="space-y-2.5">
@@ -421,28 +402,31 @@
             </div>
           </div>
 
-          <!-- 16:9 HORIZONTAL (가로폼 1920x1080) -->
-          <div class="p-2.5 border-2 border-black bg-blue-50">
-            <span class="block text-[11px] font-black mb-2 text-blue-700">HORIZONTAL (16:9) - 가로폼 (1920x1080)</span>
+          <!-- X (TWITTER) -->
+          <div class="p-2.5 border-2 border-black bg-gray-50">
+            <span class="block text-[11px] font-black mb-2 text-blue-600">X (TWITTER)</span>
             <div class="flex flex-wrap gap-2 text-[10px] font-black">
               <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
-                <input type="checkbox" name="platform" value="youtube" data-landscape="true" class="accent-black platform-checkbox"> YOUTUBE (가로폼)
-              </label>
-              <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
-                <input type="checkbox" name="platform" value="twitter" data-landscape="true" class="platform-checkbox"> X / TWITTER (가로폼)
+                <input type="checkbox" name="platform" value="twitter" class="accent-black platform-checkbox"> X (TWITTER)
               </label>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 07. COPYRIGHT PROTECTION -->
-      <section class="p-3 bg-black text-white">
-        <h3 class="text-[10px] font-black mb-1 uppercase tracking-tighter">07. COPYRIGHT PROTECTION</h3>
+      <!-- 07. MERCHANT / AGENT PHONE -->
+      <section class="p-3 bg-black text-white space-y-2">
+        <h3 class="text-[10px] font-black uppercase tracking-tighter">07. MERCHANT / AGENT PHONE</h3>
         <label class="flex items-center gap-2.5 text-[9px] cursor-pointer font-bold leading-tight">
-          <input type="checkbox" id="copyright" checked class="w-3.5 h-3.5 accent-white">
-          Embed On-chain TxID to protect your copyright permanently via Pi Governance.
+          <input type="checkbox" id="includeContactPhone" onchange="toggleContactPhoneField()" class="w-3.5 h-3.5 accent-white">
+          Include merchant or agent phone number (only applied when entered).
         </label>
+        <div id="contactPhoneWrapper" class="hidden pt-1">
+          <input type="tel" id="contactPhone" placeholder="Enter phone number (e.g., 01012345678)" class="w-full bg-white text-black border-2 border-white p-2 text-xs font-bold outline-none">
+          <p class="text-[9px] text-amber-300 font-bold mt-1">
+            💡 Checked with no number entered will leave it blank.
+          </p>
+        </div>
       </section>
 
       <!-- SUBMIT & COST DISPLAY -->
@@ -481,7 +465,7 @@
   <script>
     const SYSTEM_RECEIVER_WALLET = "GDVFVN4MMMKYUR6LO2DIC5STGBXBLK35XPKIPZUOY7ZMOYVJMEF3J45K";
     const SUPPORT_EMAIL = "jjulddugi80@gmail.com";
-    const DEFAULT_D_FACTOR = "1.00";
+    const DEFAULT_D_FACTOR = "1.00"; // 코어팀·향후 AI 제어 레버(UI 미노출)
     const BASE_PLATFORM_STORAGE_KEY = "last_new_order_platform_count";
 
     let isSubmitting = false;
@@ -553,6 +537,22 @@
     async function copySupportEmail(btnEl) {
       const ok = await copyToClipboard(SUPPORT_EMAIL);
       flashCopyButton(btnEl, ok ? "COPIED!" : "FAILED");
+    }
+
+    function toggleContactPhoneField() {
+      const checkbox = document.getElementById('includeContactPhone');
+      const wrapper = document.getElementById('contactPhoneWrapper');
+      const phoneInput = document.getElementById('contactPhone');
+      const isChecked = Boolean(checkbox && checkbox.checked);
+
+      if (wrapper) {
+        wrapper.classList.toggle('hidden', !isChecked);
+      }
+      if (!isChecked && phoneInput) {
+        phoneInput.value = "";
+      } else if (isChecked && phoneInput) {
+        phoneInput.focus();
+      }
     }
 
     function getTelegramChatId() {
@@ -717,16 +717,19 @@
 
       const orderCode = getOrderCode();
       const orderType = document.querySelector('input[name="order_type"]:checked').value;
-      const checkedPlatformEls = Array.from(document.querySelectorAll('input[name="platform"]:checked'));
-      const platforms = checkedPlatformEls.map(p => p.value);
-      const hasLandscapePlatform = checkedPlatformEls.some(p => p.getAttribute('data-landscape') === 'true');
+      const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(p => p.value);
       const selectedOption = countrySelect.options[countrySelect.selectedIndex];
       const genderValue = document.querySelector('input[name="gender"]:checked')?.value || "male";
-      const copyrightProtected = document.getElementById('copyright')?.checked ?? true;
-      const topSubtitleVal = document.getElementById('topSubtitle')?.value.trim() || "";
-      const videoCaptionVal = document.getElementById('videoCaption')?.value.trim() || "";
-      const contactPhoneVal = document.getElementById('contactPhone')?.value.trim() || "";
-      const contactPhoneEnabledVal = document.getElementById('contactPhoneEnabled')?.checked ?? true;
+
+      const includeContactPhone = Boolean(document.getElementById('includeContactPhone')?.checked);
+      const rawPhone = includeContactPhone
+        ? (document.getElementById('contactPhone')?.value || "").trim()
+        : "";
+      const dialCode = (selectedOption?.getAttribute('data-dial') || "").trim();
+      const hasPhoneValue = Boolean(includeContactPhone && rawPhone);
+      const contactPhone = hasPhoneValue
+        ? (rawPhone.startsWith('+') ? rawPhone : `${dialCode} ${rawPhone}`.trim())
+        : "";
 
       const data = {
         action: "PIONEER_ORDER",
@@ -734,19 +737,14 @@
         order_code: orderCode,
         sender_wallet: senderWallet,
         order_type: orderType,
-        top_title: topSubtitleVal,
-        subtitle: topSubtitleVal || videoCaptionVal,
-        video_caption: videoCaptionVal,
-        subtitle_text: videoCaptionVal,
-        contact_phone: contactPhoneVal,
-        contact_phone_enabled: Boolean(contactPhoneVal) && Boolean(contactPhoneEnabledVal),
-        landscape_enabled: hasLandscapePlatform,
+        subtitle: document.getElementById('subtitle').value,
         prompt: document.getElementById('prompt').value,
         country_code: countrySelect.value,
-        country_dial: selectedOption.getAttribute('data-dial'),
+        country_dial: dialCode,
         gender: genderValue,
         platforms: platforms,
-        copyright_protection: copyrightProtected,
+        contact_phone_enabled: hasPhoneValue,
+        contact_phone: contactPhone,
         v_factor: String(currentPiPriceUsd),
         n_factor: paymentNonce2,
         d_factor: DEFAULT_D_FACTOR,
