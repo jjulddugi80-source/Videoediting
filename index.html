@@ -121,7 +121,7 @@
         <p class="text-[9px] font-bold text-amber-900 mt-2">⚡ Special launch promotion active.</p>
       </section>
 
-      <!-- 01. TOP SUBTITLE & VIDEO CAPTION -->
+      <!-- 01. TOP SUBTITLE, VIDEO CAPTION & MERCHANT PHONE -->
       <section class="space-y-4">
         <div>
           <h3 class="section-title">01. TOP SUBTITLE (TITLE)</h3>
@@ -132,6 +132,17 @@
           <h3 class="section-title">01-2. VIDEO CAPTION (SHORT OR LONG)</h3>
           <input type="text" id="videoCaption" class="input-underline text-xs" placeholder="Caption shown inside the video frame (short or long)">
           <p class="text-[9px] text-gray-500 mt-1 font-bold">💡 Fitted and wrapped automatically inside the video frame.</p>
+        </div>
+        <div class="p-3 bg-rose-50 border-2 border-black">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="section-title text-rose-800 border-rose-800 mb-0">01-3. LOCAL MERCHANT PHONE (BOTTOM RIGHT)</h3>
+            <label class="flex items-center gap-1.5 text-[10px] font-black cursor-pointer">
+              <input type="checkbox" id="contactPhoneEnabled" checked class="accent-black w-3.5 h-3.5">
+              <span>SHOW</span>
+            </label>
+          </div>
+          <input type="tel" id="contactPhone" class="input-underline text-xs" placeholder="e.g., 010-1234-5678 or +82 10-1234-5678">
+          <p class="text-[9px] text-gray-600 mt-1 font-bold">💡 Printed on the bottom-right corner of the edited video.</p>
         </div>
       </section>
 
@@ -410,15 +421,15 @@
             </div>
           </div>
 
-          <!-- 16:9 HORIZONTAL -->
-          <div class="p-2.5 border-2 border-black bg-gray-50">
-            <span class="block text-[11px] font-black mb-2 text-blue-600">HORIZONTAL (16:9) - MAIN VIDEO</span>
+          <!-- 16:9 HORIZONTAL (가로폼 1920x1080) -->
+          <div class="p-2.5 border-2 border-black bg-blue-50">
+            <span class="block text-[11px] font-black mb-2 text-blue-700">HORIZONTAL (16:9) - 가로폼 (1920x1080)</span>
             <div class="flex flex-wrap gap-2 text-[10px] font-black">
               <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
-                <input type="checkbox" name="platform" value="youtube" class="accent-black platform-checkbox"> YOUTUBE
+                <input type="checkbox" name="platform" value="youtube" data-landscape="true" class="accent-black platform-checkbox"> YOUTUBE (가로폼)
               </label>
               <label class="flex items-center gap-1.5 px-2 py-1 border-2 border-gray-300 hover:border-black cursor-pointer bg-white">
-                <input type="checkbox" name="platform" value="twitter" class="platform-checkbox"> X (TWITTER)
+                <input type="checkbox" name="platform" value="twitter" data-landscape="true" class="platform-checkbox"> X / TWITTER (가로폼)
               </label>
             </div>
           </div>
@@ -706,12 +717,16 @@
 
       const orderCode = getOrderCode();
       const orderType = document.querySelector('input[name="order_type"]:checked').value;
-      const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(p => p.value);
+      const checkedPlatformEls = Array.from(document.querySelectorAll('input[name="platform"]:checked'));
+      const platforms = checkedPlatformEls.map(p => p.value);
+      const hasLandscapePlatform = checkedPlatformEls.some(p => p.getAttribute('data-landscape') === 'true');
       const selectedOption = countrySelect.options[countrySelect.selectedIndex];
       const genderValue = document.querySelector('input[name="gender"]:checked')?.value || "male";
       const copyrightProtected = document.getElementById('copyright')?.checked ?? true;
       const topSubtitleVal = document.getElementById('topSubtitle')?.value.trim() || "";
       const videoCaptionVal = document.getElementById('videoCaption')?.value.trim() || "";
+      const contactPhoneVal = document.getElementById('contactPhone')?.value.trim() || "";
+      const contactPhoneEnabledVal = document.getElementById('contactPhoneEnabled')?.checked ?? true;
 
       const data = {
         action: "PIONEER_ORDER",
@@ -723,6 +738,9 @@
         subtitle: topSubtitleVal || videoCaptionVal,
         video_caption: videoCaptionVal,
         subtitle_text: videoCaptionVal,
+        contact_phone: contactPhoneVal,
+        contact_phone_enabled: Boolean(contactPhoneVal) && Boolean(contactPhoneEnabledVal),
+        landscape_enabled: hasLandscapePlatform,
         prompt: document.getElementById('prompt').value,
         country_code: countrySelect.value,
         country_dial: selectedOption.getAttribute('data-dial'),
