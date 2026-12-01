@@ -115,7 +115,7 @@
           </label>
           <label class="flex items-center gap-2 cursor-pointer text-xs font-black text-indigo-700">
             <input type="radio" name="order_type" value="REV" class="accent-indigo-700 w-4 h-4">
-            <span>REVISION ($0.05 USD + 5% Fee)</span>
+            <span>REVISION ($0.05 USD + $0.10/Extra Platform + 5% Fee)</span>
           </label>
         </div>
         <p class="text-[9px] font-bold text-amber-900 mt-2">⚡ Special launch promotion active.</p>
@@ -463,6 +463,7 @@
     const SYSTEM_RECEIVER_WALLET = "GDVFVN4MMMKYUR6LO2DIC5STGBXBLK35XPKIPZUOY7ZMOYVJMEF3J45K";
     const SUPPORT_EMAIL = "jjulddugi80@gmail.com";
     const DEFAULT_D_FACTOR = "1.00"; // 코어팀·향후 AI 제어 레버(UI 미노출)
+    const BASE_PLATFORM_STORAGE_KEY = "last_new_order_platform_count";
 
     let isSubmitting = false;
     let currentPiPriceUsd = 0.0519;
@@ -574,6 +575,22 @@
       return "";
     }
 
+    function getSavedNewOrderPlatformCount() {
+      try {
+        const saved = localStorage.getItem(BASE_PLATFORM_STORAGE_KEY);
+        const parsed = saved !== null ? parseInt(saved, 10) : 0;
+        return Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function saveNewOrderPlatformCount(count) {
+      try {
+        localStorage.setItem(BASE_PLATFORM_STORAGE_KEY, String(Math.max(0, count)));
+      } catch (e) {}
+    }
+
     async function fetchLivePiPrice() {
       try {
         const savedPrice = localStorage.getItem('cached_pi_price');
@@ -613,13 +630,18 @@
     function updateTotalCost() {
       const orderTypeElement = document.querySelector('input[name="order_type"]:checked');
       const orderType = orderTypeElement ? orderTypeElement.value : 'NEW';
+      const checkedPlatforms = document.querySelectorAll('input[name="platform"]:checked');
+      const selectedCount = checkedPlatforms.length;
+
       let usdAmount = 0.25;
       if (orderType === 'REV') {
-        usdAmount = 0.05;
+        const baseNewCount = getSavedNewOrderPlatformCount();
+        const extraPlatforms = Math.max(0, selectedCount - baseNewCount);
+        usdAmount = 0.05 + (extraPlatforms * 0.10);
       } else {
-        const checkedPlatforms = document.querySelectorAll('input[name="platform"]:checked');
-        usdAmount = 0.25 + (checkedPlatforms.length * 0.10);
+        usdAmount = 0.25 + (selectedCount * 0.10);
       }
+
       const totalUsdWithFee = usdAmount * 1.05;
       const estimatedPi = totalUsdWithFee / currentPiPriceUsd;
 
@@ -675,6 +697,7 @@
       }
 
       const orderCode = getOrderCode();
+      const orderType = document.querySelector('input[name="order_type"]:checked').value;
       const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(p => p.value);
       const selectedOption = countrySelect.options[countrySelect.selectedIndex];
       const genderValue = document.querySelector('input[name="gender"]:checked')?.value || "male";
@@ -685,7 +708,7 @@
         chat_id: chatId,
         order_code: orderCode,
         sender_wallet: senderWallet,
-        order_type: document.querySelector('input[name="order_type"]:checked').value,
+        order_type: orderType,
         subtitle: document.getElementById('subtitle').value,
         prompt: document.getElementById('prompt').value,
         country_code: countrySelect.value,
@@ -712,6 +735,9 @@
         });
 
         if (response.ok) {
+          if (orderType === 'NEW') {
+            saveNewOrderPlatformCount(platforms.length);
+          }
           alert("🚀 주문이 성공적으로 접수되었습니다!");
           if (window.Telegram?.WebApp?.close) window.Telegram.WebApp.close();
         } else {
