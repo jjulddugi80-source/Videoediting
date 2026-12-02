@@ -122,18 +122,26 @@
       </section>
 
       <!-- 01. SCREEN SUBTITLE -->
-      <section>
+      <section class="p-3 bg-gray-50 border-2 border-black space-y-2">
         <h3 class="section-title">01. SCREEN SUBTITLE</h3>
-        <input type="text" id="subtitle" class="input-underline text-xs uppercase" placeholder="Text to burn (e.g. TIN NÓNG HÔM NAY)">
+        <label class="flex items-center gap-2 text-[10px] cursor-pointer font-bold">
+          <input type="checkbox" id="includeSubtitle" onchange="toggleTextField('includeSubtitle', 'subtitleWrapper', 'subtitle')" class="w-3.5 h-3.5 accent-black">
+          <span>Include screen subtitle</span>
+        </label>
+        <div id="subtitleWrapper" class="hidden pt-1">
+          <input type="text" id="subtitle" class="input-underline text-xs uppercase" placeholder="Text to burn (e.g. TIN NÓNG HÔM NAY)">
+        </div>
       </section>
 
-      <!-- 02. MEDIA UPLOAD GUIDE -->
-      <section class="p-3 bg-blue-50 border-2 border-black">
-        <h3 class="section-title text-blue-800 border-blue-800">02. MEDIA FILE UPLOAD GUIDE</h3>
-        <div class="text-[10px] font-bold text-gray-700 space-y-1.5 mt-2">
-          <p>🚀 Upload your media files in Telegram so we can link your session:</p>
-          <p class="text-blue-700 font-black">1. Source Video File (MP4/MOV)</p>
-          <p class="text-emerald-700 font-black">2. Background Music File (MP3)</p>
+      <!-- 02. CAPTION -->
+      <section class="p-3 bg-gray-50 border-2 border-black space-y-2">
+        <h3 class="section-title">02. CAPTION</h3>
+        <label class="flex items-center gap-2 text-[10px] cursor-pointer font-bold">
+          <input type="checkbox" id="includeCaption" onchange="toggleTextField('includeCaption', 'captionWrapper', 'caption')" class="w-3.5 h-3.5 accent-black">
+          <span>Include caption</span>
+        </label>
+        <div id="captionWrapper" class="hidden pt-1">
+          <input type="text" id="caption" class="input-underline text-xs" placeholder="Enter caption text (e.g. Fresh & hot daily!)">
         </div>
       </section>
 
@@ -418,7 +426,7 @@
       <section class="p-3 bg-black text-white space-y-2">
         <h3 class="text-[10px] font-black uppercase tracking-tighter">07. MERCHANT / AGENT PHONE</h3>
         <label class="flex items-center gap-2.5 text-[9px] cursor-pointer font-bold leading-tight">
-          <input type="checkbox" id="includeContactPhone" onchange="toggleContactPhoneField()" class="w-3.5 h-3.5 accent-white">
+          <input type="checkbox" id="includeContactPhone" onchange="toggleTextField('includeContactPhone', 'contactPhoneWrapper', 'contactPhone')" class="w-3.5 h-3.5 accent-white">
           Include merchant or agent phone number (only applied when entered).
         </label>
         <div id="contactPhoneWrapper" class="hidden pt-1">
@@ -539,19 +547,19 @@
       flashCopyButton(btnEl, ok ? "COPIED!" : "FAILED");
     }
 
-    function toggleContactPhoneField() {
-      const checkbox = document.getElementById('includeContactPhone');
-      const wrapper = document.getElementById('contactPhoneWrapper');
-      const phoneInput = document.getElementById('contactPhone');
+    function toggleTextField(checkboxId, wrapperId, inputId) {
+      const checkbox = document.getElementById(checkboxId);
+      const wrapper = document.getElementById(wrapperId);
+      const inputEl = document.getElementById(inputId);
       const isChecked = Boolean(checkbox && checkbox.checked);
 
       if (wrapper) {
         wrapper.classList.toggle('hidden', !isChecked);
       }
-      if (!isChecked && phoneInput) {
-        phoneInput.value = "";
-      } else if (isChecked && phoneInput) {
-        phoneInput.focus();
+      if (!isChecked && inputEl) {
+        inputEl.value = "";
+      } else if (isChecked && inputEl) {
+        inputEl.focus();
       }
     }
 
@@ -721,6 +729,16 @@
       const selectedOption = countrySelect.options[countrySelect.selectedIndex];
       const genderValue = document.querySelector('input[name="gender"]:checked')?.value || "male";
 
+      const includeSubtitle = Boolean(document.getElementById('includeSubtitle')?.checked);
+      const subtitleValue = includeSubtitle
+        ? (document.getElementById('subtitle')?.value || "").trim()
+        : "";
+
+      const includeCaption = Boolean(document.getElementById('includeCaption')?.checked);
+      const captionValue = includeCaption
+        ? (document.getElementById('caption')?.value || "").trim()
+        : "";
+
       const includeContactPhone = Boolean(document.getElementById('includeContactPhone')?.checked);
       const rawPhone = includeContactPhone
         ? (document.getElementById('contactPhone')?.value || "").trim()
@@ -737,7 +755,10 @@
         order_code: orderCode,
         sender_wallet: senderWallet,
         order_type: orderType,
-        subtitle: document.getElementById('subtitle').value,
+        subtitle_enabled: Boolean(includeSubtitle && subtitleValue),
+        subtitle: subtitleValue,
+        caption_enabled: Boolean(includeCaption && captionValue),
+        caption: captionValue,
         prompt: document.getElementById('prompt').value,
         country_code: countrySelect.value,
         country_dial: dialCode,
