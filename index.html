@@ -151,6 +151,15 @@
         <textarea id="prompt" rows="3" class="w-full bg-gray-50 border-2 border-black p-2.5 text-xs font-bold outline-none resize-none placeholder-gray-400" placeholder="e.g., Epic groove, clean cuts, clear subtitles..."></textarea>
       </section>
 
+      <!-- 03.2 BACKGROUND MUSIC -->
+      <section class="p-3 bg-sky-50 border-2 border-black space-y-2">
+        <h3 class="section-title text-sky-800 border-sky-800">03.2 BACKGROUND MUSIC</h3>
+        <label class="flex items-center gap-2 text-[10px] cursor-pointer font-bold">
+          <input type="checkbox" id="bgmEnabled" class="w-3.5 h-3.5 accent-black">
+          <span>Add default background music if no audio file was sent in Telegram</span>
+        </label>
+      </section>
+
       <!-- 03.5 SENDER WALLET ADDRESS -->
       <section class="p-3 bg-purple-50 border-2 border-black">
         <h3 class="section-title text-purple-800 border-purple-800">03.5 YOUR PI SENDER WALLET</h3>
@@ -739,6 +748,8 @@
         ? (document.getElementById('caption')?.value || "").trim()
         : "";
 
+      const bgmEnabledValue = Boolean(document.getElementById('bgmEnabled')?.checked);
+
       const includeContactPhone = Boolean(document.getElementById('includeContactPhone')?.checked);
       const rawPhone = includeContactPhone
         ? (document.getElementById('contactPhone')?.value || "").trim()
@@ -760,6 +771,7 @@
         caption_enabled: Boolean(includeCaption && captionValue),
         caption: captionValue,
         prompt: document.getElementById('prompt').value,
+        bgm_enabled: bgmEnabledValue,
         country_code: countrySelect.value,
         country_dial: dialCode,
         gender: genderValue,
